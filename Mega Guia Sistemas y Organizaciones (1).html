@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mega Guía · Sistemas y Organizaciones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#EEF1F6;
+    --paper:#FFFFFF;
+    --ink:#161C2D;
+    --ink-soft:#454D63;
+    --ink-faint:#7A8298;
+    --line:#DCE1EB;
+    --line-strong:#C3CAD9;
+    --accent:#3730A3;
+    /* block hues */
+    --b1:#4338CA; --b2:#0F766E; --b3:#B45309; --b4:#BE185D; --b5:#6D28D9; --b6:#047857;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(22,28,45,.04), 0 8px 24px rgba(22,28,45,.06);
+    --shadow-lg:0 2px 4px rgba(22,28,45,.05), 0 20px 50px rgba(22,28,45,.10);
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+    --display:'Space Grotesk',system-ui,sans-serif;
+    --body:'Inter',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--body);
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    overflow-x:hidden;
+  }
+
+  /* ---------- TOP BAR ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:50;
+    background:rgba(238,241,246,.86);
+    backdrop-filter:saturate(160%) blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar-inner{max-width:1080px;margin:0 auto;padding:10px 16px}
+  .brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:-.01em}
+  .brand .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(55,48,163,.14);flex:none}
+  .brand small{font-family:var(--mono);font-weight:500;color:var(--ink-faint);font-size:11px;letter-spacing:0}
+  nav.chips{display:flex;gap:7px;margin-top:9px;overflow-x:auto;padding-bottom:3px;scrollbar-width:none}
+  nav.chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:none;display:inline-flex;align-items:center;gap:7px;
+    font-family:var(--mono);font-size:11px;font-weight:500;
+    color:var(--ink-soft);text-decoration:none;
+    padding:6px 11px;border-radius:999px;border:1px solid var(--line-strong);
+    background:var(--paper);white-space:nowrap;transition:.18s;
+  }
+  .chip i{width:7px;height:7px;border-radius:50%;background:var(--c);flex:none}
+  .chip:hover{border-color:var(--c);color:var(--ink)}
+  .chip.active{background:var(--c);color:#fff;border-color:var(--c)}
+  .chip.active i{background:#fff}
+
+  /* ---------- HERO ---------- */
+  .hero{max-width:1080px;margin:0 auto;padding:54px 16px 30px;position:relative}
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:16px}
+  h1{font-family:var(--display);font-weight:700;font-size:clamp(34px,7vw,62px);line-height:1.02;letter-spacing:-.03em;max-width:14ch}
+  h1 .em{
+    background:linear-gradient(180deg,transparent 62%, rgba(67,56,202,.22) 62%);
+  }
+  .lede{margin-top:18px;font-size:clamp(15px,2.3vw,18px);color:var(--ink-soft);max-width:60ch}
+  .meta-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+  .tag{font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:6px 10px;display:inline-flex;gap:7px;align-items:center}
+  .tag b{color:var(--ink);font-weight:600}
+
+  /* schematic node graph motif in hero */
+  .schematic{margin-top:34px;border:1px solid var(--line);background:linear-gradient(180deg,var(--paper),#fbfcfe);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);overflow:hidden}
+  .schematic .sc-label{font-family:var(--mono);font-size:11px;color:var(--ink-faint);letter-spacing:.08em;text-transform:uppercase;margin-bottom:16px}
+
+  /* ---------- FLOW DIAGRAM (E-P-S) ---------- */
+  .flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap}
+  .flow-node{flex:1 1 150px;min-width:140px;background:var(--paper);border:1.5px solid var(--line-strong);border-radius:12px;padding:14px;text-align:center;position:relative}
+  .flow-node .fn-k{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:600}
+  .flow-node .fn-t{font-family:var(--display);font-weight:600;font-size:16px;margin:5px 0 4px}
+  .flow-node .fn-d{font-size:12px;color:var(--ink-faint);line-height:1.4}
+  .flow-node.proc{background:var(--accent);border-color:var(--accent)}
+  .flow-node.proc .fn-k{color:rgba(255,255,255,.75)}
+  .flow-node.proc .fn-t{color:#fff}
+  .flow-node.proc .fn-d{color:rgba(255,255,255,.8)}
+  .flow-arrow{flex:0 0 38px;display:flex;align-items:center;justify-content:center;color:var(--line-strong);font-size:22px;font-weight:700}
+  .flow-fb{margin-top:12px;border:1.5px dashed var(--accent);border-radius:10px;padding:9px 12px;text-align:center;font-family:var(--mono);font-size:11.5px;color:var(--accent);font-weight:500;position:relative}
+  .flow-fb::before{content:"↺";margin-right:7px;font-size:14px}
+
+  /* ---------- SECTION / BLOCKS ---------- */
+  main{max-width:1080px;margin:0 auto;padding:0 16px 80px}
+  .block{margin-top:46px;scroll-margin-top:118px}
+  .block-head{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+  .block-num{
+    flex:none;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;
+    font-family:var(--mono);font-weight:700;font-size:16px;color:#fff;background:var(--c);
+    box-shadow:0 6px 16px -4px var(--c);position:relative;
+  }
+  .block-num::after{content:"";position:absolute;right:-14px;width:14px;height:2px;background:var(--c);opacity:.4}
+  .block-titles h2{font-family:var(--display);font-weight:700;font-size:clamp(21px,3.4vw,28px);letter-spacing:-.02em;line-height:1.1}
+  .block-titles .ph{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--c);font-weight:600}
+  .block-rule{height:3px;border-radius:3px;background:linear-gradient(90deg,var(--c),transparent);margin:14px 0 22px}
+
+  /* ---------- CARDS ---------- */
+  .grid{display:grid;gap:16px}
+  @media(min-width:760px){.grid.cols-2{grid-template-columns:1fr 1fr}}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c);opacity:.9}
+  .card.flat::before{display:none}
+  .card h3{font-family:var(--display);font-weight:600;font-size:16.5px;letter-spacing:-.01em;margin-bottom:10px;display:flex;align-items:center;gap:9px}
+  .card h3 .hk{font-family:var(--mono);font-size:10px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 12%,#fff);padding:3px 7px;border-radius:6px;letter-spacing:.04em}
+  .card p{font-size:14.5px;color:var(--ink-soft);margin-bottom:10px}
+  .card p:last-child{margin-bottom:0}
+  .card ul{list-style:none;display:flex;flex-direction:column;gap:7px}
+  .card ul li{font-size:14px;color:var(--ink-soft);padding-left:20px;position:relative;line-height:1.45}
+  .card ul li::before{content:"";position:absolute;left:2px;top:8px;width:7px;height:7px;border-radius:2px;background:var(--c);opacity:.55}
+  .card ul li b,.card p b{color:var(--ink);font-weight:600}
+  .card ul.dash li::before{border-radius:50%}
+
+  /* definition callout */
+  .def{background:color-mix(in srgb,var(--c) 7%,#fff);border:1px solid color-mix(in srgb,var(--c) 22%,#fff);border-left:4px solid var(--c);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+  .def .dl{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--c);font-weight:600;margin-bottom:6px}
+  .def p{font-size:14.5px;color:var(--ink);margin:0;font-weight:500}
+
+  /* mini key/value tip */
+  .tip{display:flex;gap:10px;align-items:flex-start;background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:11px 13px;margin-top:12px;font-size:13.5px;color:#78510B}
+  .tip .ic{flex:none;font-size:15px;line-height:1.2}
+  .tip b{color:#5b3d05}
+
+  /* ---------- TABLES ---------- */
+  .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;-webkit-overflow-scrolling:touch}
+  table{border-collapse:collapse;width:100%;min-width:480px;font-size:13.5px}
+  thead th{background:color-mix(in srgb,var(--c) 10%,#fff);color:var(--ink);font-family:var(--display);font-weight:600;text-align:left;padding:11px 14px;border-bottom:2px solid color-mix(in srgb,var(--c) 30%,#fff);white-space:nowrap}
+  tbody td{padding:10px 14px;border-bottom:1px solid var(--line);color:var(--ink-soft);vertical-align:top}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:nth-child(even){background:#FAFBFD}
+  td b,th b{color:var(--ink);font-weight:600}
+  .yes{color:#047857;font-weight:600}
+  .no{color:#BE123C;font-weight:600}
+
+  /* ---------- AGILE PYRAMID ---------- */
+  .pyramid{display:flex;flex-direction:column;align-items:center;gap:6px;margin:6px 0}
+  .pyr-band{color:#fff;text-align:center;padding:12px 16px;border-radius:8px;font-family:var(--display);font-weight:600;position:relative}
+  .pyr-band small{display:block;font-family:var(--body);font-weight:400;font-size:12px;opacity:.9;margin-top:2px}
+  .pyr-1{width:46%;background:var(--c)}
+  .pyr-2{width:70%;background:color-mix(in srgb,var(--c) 78%,#000 0%);opacity:.92}
+  .pyr-3{width:94%;background:color-mix(in srgb,var(--c) 60%,#fff)}
+  .pyr-side{display:flex;justify-content:space-between;width:100%;max-width:420px;margin-top:8px;font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.08em}
+
+  /* ---------- FODA MATRIX ---------- */
+  .foda{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;margin-top:6px}
+  .foda .corner{display:grid;place-items:center;font-family:var(--mono);font-size:10px;color:var(--ink-faint);text-align:center;padding:6px}
+  .foda .colh{text-align:center;font-family:var(--display);font-weight:600;font-size:14px;padding:9px;border-radius:8px;color:#fff}
+  .foda .colh.f{background:#047857}.foda .colh.d{background:#B91C1C}
+  .foda .rowh{display:grid;place-items:center;writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--display);font-weight:600;font-size:14px;padding:9px;border-radius:8px;color:#fff;text-align:center}
+  .foda .rowh.o{background:#0E7490}.foda .rowh.a{background:#B45309}
+  .foda .cell{border:1.5px solid var(--line-strong);border-radius:10px;padding:13px}
+  .foda .cell .qk{font-family:var(--mono);font-weight:700;font-size:18px;display:inline-block;padding:2px 9px;border-radius:7px;color:#fff;margin-bottom:7px}
+  .foda .cell.fo{background:#ECFDF5;border-color:#A7F3D0}.foda .cell.fo .qk{background:#047857}
+  .foda .cell.do{background:#FFFBEB;border-color:#FDE68A}.foda .cell.do .qk{background:#B45309}
+  .foda .cell.fa{background:#EFF6FF;border-color:#BFDBFE}.foda .cell.fa .qk{background:#0E7490}
+  .foda .cell.da{background:#FEF2F2;border-color:#FECACA}.foda .cell.da .qk{background:#B91C1C}
+  .foda .cell .qt{font-size:13px;color:var(--ink-soft);line-height:1.4}
+  .foda .cell .qt b{color:var(--ink)}
+  .axis-note{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:12.5px;color:var(--ink-faint)}
+  .axis-note span b{color:var(--ink)}
+
+  /* ---------- LINE / SYMBOL LEGENDS ---------- */
+  .legend{display:flex;flex-direction:column;gap:11px;margin-top:4px}
+  .leg-row{display:flex;align-items:center;gap:14px}
+  .leg-vis{flex:none;width:62px;height:30px;display:grid;place-items:center}
+  .leg-txt{font-size:13.5px;color:var(--ink-soft)}
+  .leg-txt b{color:var(--ink)}
+  .ln-solid-v{width:2.5px;height:26px;background:var(--ink)}
+  .ln-solid-h{width:44px;height:2.5px;background:var(--ink)}
+  .ln-dot{width:44px;height:0;border-top:2.5px dashed var(--ink)}
+
+  .symbols{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:4px}
+  .sym{border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center;background:#fff}
+  .sym .shp{height:38px;display:grid;place-items:center;margin-bottom:8px}
+  .sym .nm{font-family:var(--display);font-weight:600;font-size:13px}
+  .sym .ds{font-size:11px;color:var(--ink-faint);margin-top:2px;line-height:1.35}
+  .s-circle{width:30px;height:30px;border:2.5px solid var(--c);border-radius:50%}
+  .s-square{width:28px;height:28px;border:2.5px solid var(--c)}
+  .s-demora{width:34px;height:28px;border:2.5px solid var(--c);border-radius:0 16px 16px 0}
+  .s-tri{width:0;height:0;border-left:17px solid transparent;border-right:17px solid transparent;border-top:26px solid var(--c)}
+  .s-tri-o{width:0;height:0;border-left:17px solid transparent;border-right:17px solid transparent;border-top:26px solid color-mix(in srgb,var(--c) 35%,#fff)}
+
+  /* ---------- PROCESS CYCLE ---------- */
+  .cycle{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin:4px 0}
+  .cyc-step{flex:1 1 130px;min-width:120px;background:#fff;border:1.5px solid var(--c);border-radius:12px;padding:13px;text-align:center}
+  .cyc-step .cs-n{font-family:var(--mono);font-size:10px;color:var(--c);font-weight:700;letter-spacing:.08em}
+  .cyc-step .cs-t{font-family:var(--display);font-weight:600;font-size:15.5px;margin:3px 0}
+  .cyc-step .cs-q{font-size:12px;color:var(--ink-faint)}
+  .cyc-arrow{color:var(--c);font-size:18px;font-weight:700;flex:none}
+
+  /* ---------- MACHETE ---------- */
+  .machete{margin-top:48px;background:linear-gradient(165deg,#161C2D,#232C45);border-radius:18px;padding:clamp(22px,4vw,38px);color:#fff;box-shadow:var(--shadow-lg);scroll-margin-top:118px}
+  .machete .mh{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  .machete .mh .spark{width:40px;height:40px;border-radius:11px;background:#FCD34D;color:#161C2D;display:grid;place-items:center;font-size:20px;flex:none}
+  .machete h2{font-family:var(--display);font-weight:700;font-size:clamp(22px,3.6vw,30px);letter-spacing:-.02em}
+  .machete .ms{font-family:var(--mono);font-size:11px;color:#9AA3BE;letter-spacing:.1em;text-transform:uppercase}
+  .mlist{display:grid;gap:9px;margin-top:20px}
+  @media(min-width:680px){.mlist{grid-template-columns:1fr 1fr}}
+  .mrow{display:flex;gap:11px;align-items:flex-start;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);border-radius:11px;padding:11px 13px}
+  .mrow .mk{font-family:var(--mono);font-size:10px;font-weight:700;color:#161C2D;background:#FCD34D;padding:4px 7px;border-radius:6px;flex:none;letter-spacing:.03em;margin-top:1px}
+  .mrow .mt{font-size:13px;color:#D8DCE8;line-height:1.45}
+  .mrow .mt b{color:#fff;font-weight:600}
+
+  /* ---------- QUIZ ---------- */
+  .quiz{margin-top:46px;scroll-margin-top:118px}
+  .quiz-head{display:flex;align-items:center;gap:13px;margin-bottom:18px}
+  .quiz-head .qn{width:46px;height:46px;border-radius:12px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:20px;flex:none;box-shadow:0 6px 16px -4px var(--accent)}
+  .quiz-head h2{font-family:var(--display);font-weight:700;font-size:clamp(21px,3.4vw,28px);letter-spacing:-.02em}
+  .quiz-head p{font-size:13px;color:var(--ink-faint);font-family:var(--mono)}
+  .qgrid{display:grid;gap:11px}
+  @media(min-width:680px){.qgrid{grid-template-columns:1fr 1fr}}
+  .q{display:flex;gap:12px;background:var(--paper);border:1px solid var(--line);border-radius:11px;padding:13px 15px;box-shadow:var(--shadow)}
+  .q .qnum{font-family:var(--mono);font-weight:700;font-size:13px;color:var(--accent);flex:none;min-width:26px}
+  .q .qtxt{font-size:13.5px;color:var(--ink-soft);line-height:1.45}
+
+  footer{text-align:center;padding:40px 16px 10px;color:var(--ink-faint);font-size:13px}
+  footer .luck{font-family:var(--display);font-weight:600;font-size:17px;color:var(--ink);margin-bottom:6px}
+
+  /* reveal animation — opt-in via body.anim-ready so text is NEVER left hidden if JS/observer is unavailable */
+  .reveal{opacity:1;transform:none}
+  @media(prefers-reduced-motion:no-preference){
+    body.anim-ready .reveal{opacity:0;transform:translateY(14px);transition:opacity .55s ease,transform .55s ease}
+    body.anim-ready .reveal.in{opacity:1;transform:none}
+  }
+
+  @media print{
+    .topbar{display:none}
+    body{background:#fff}
+    .card,.machete,.q{box-shadow:none;break-inside:avoid}
+    .block{break-inside:auto}
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="dot"></span>
+      Sistemas y Organizaciones <small>· mega guía de examen</small>
+    </div>
+    <nav class="chips" id="chipnav">
+      <a class="chip" href="#b1" style="--c:var(--b1)"><i></i>01 · TGS</a>
+      <a class="chip" href="#b2" style="--c:var(--b2)"><i></i>02 · Organizaciones</a>
+      <a class="chip" href="#b3" style="--c:var(--b3)"><i></i>03 · Estructura</a>
+      <a class="chip" href="#b4" style="--c:var(--b4)"><i></i>04 · Diagramas</a>
+      <a class="chip" href="#b5" style="--c:var(--b5)"><i></i>05 · Gestión</a>
+      <a class="chip" href="#b6" style="--c:var(--b6)"><i></i>06 · Ágil</a>
+      <a class="chip" href="#machete" style="--c:#161C2D"><i></i>⚡ Machete</a>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="eyebrow">Guía de repaso · Ing. en Sistemas de Información</div>
+  <h1>La materia, mapeada como un <span class="em">sistema</span>.</h1>
+  <p class="lede">Todo el contenido reorganizado en 6 bloques con código de colores, diagramas y un machete final. Pensada para repasar rápido y rendir con todo claro.</p>
+  <div class="meta-row">
+    <span class="tag">📚 <b>6</b> bloques temáticos</span>
+    <span class="tag">🧩 <b>14</b> fuentes integradas</span>
+    <span class="tag">⚡ Machete + <b>18</b> preguntas</span>
+  </div>
+
+  <div class="schematic reveal">
+    <div class="sc-label">Concepto base · Todo sistema sigue este flujo</div>
+    <div class="flow">
+      <div class="flow-node">
+        <div class="fn-k">Entrada</div>
+        <div class="fn-t">Inputs</div>
+        <div class="fn-d">Materia · energía · datos</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node proc">
+        <div class="fn-k">Núcleo</div>
+        <div class="fn-t">Proceso</div>
+        <div class="fn-d">Transformación organizada</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="fn-k">Salida</div>
+        <div class="fn-t">Outputs</div>
+        <div class="fn-d">Producto · servicio · residuo</div>
+      </div>
+    </div>
+    <div class="flow-fb">Retroalimentación — la salida vuelve para ajustar el sistema</div>
+  </div>
+</section>
+
+<main>
+
+<!-- ============ BLOQUE 1 ============ -->
+<section class="block" id="b1" style="--c:var(--b1)">
+  <div class="block-head">
+    <div class="block-num">01</div>
+    <div class="block-titles">
+      <div class="ph">Fundamentos</div>
+      <h2>Teoría General de Sistemas</h2>
+    </div>
+  </div>
+  <div class="block-rule"></div>
+
+  <div class="grid cols-2">
+    <div class="card reveal">
+      <h3><span class="hk">TGS</span>¿Qué es y quién la creó?</h3>
+      <p>La creó <b>Ludwig Von Bertalanffy</b>. Sus 3 principios:</p>
+      <ul class="dash">
+        <li>Los sistemas <b>existen dentro de otros sistemas</b>.</li>
+        <li>Los sistemas son <b>abiertos</b>.</li>
+        <li>Las <b>funciones</b> de un sistema dependen de su <b>estructura</b>.</li>
+      </ul>
+    </div>
+    <div class="card reveal">
+      <h3><span class="hk">DEF</span>¿Qué es un Sistema?</h3>
+      <div class="def" style="margin-bottom:0">
+        <div class="dl">Definición</div>
+        <p>Conjunto de <b>elementos dinámicamente interrelacionados</b> para lograr un <b>objetivo</b>, que responde a <b>entradas</b> y opera de forma <b>ordenada</b> para producir una <b>salida</b> (respuesta a un cliente).</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card flat reveal" style="margin-top:16px;border-left:4px solid var(--c)">
+    <h3>Clasificación de los sistemas</h3>
+    <p>Es <b>relativa</b>: depende del objetivo, de quién la hace y de las circunstancias.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Criterio</th><th>Tipos</th></tr></thead>
+        <tbody>
+          <tr><td><b>Origen</b></td><td>Naturales (clima, ríos) · Artificiales (creados por el hombre)</td></tr>
+          <tr><td><b>Constitución</b></td><td>Físicos/concretos = hardware · Abstractos/conceptuales = software</td></tr>
+          <tr><td><b>Naturaleza</b></td><td>Abiertos (intercambian con el ambiente) · Cerrados (intercambio nulo, es conceptual)</td></tr>
+          <tr><td><b>Duración</b></td><td>Temporales (desaparecen) · Permanentes (duran más que sus operaciones)</td></tr>
+          <tr><td><b>Estabilidad</b></td><td>Estables (no varían) · Inestables (un cambio en la entrada repercute mucho en la salida)</td></tr>
+          <tr><td><b>Capacidad de cambio</b></td><td>Adaptativos (mejoran con el ambiente) · No adaptativos (fracasan)</td></tr>
+          <tr><td><b>Resultado</b></td><td>Determinísticos (predecibles: reloj) · Probabilísticos (con incertidumbre)</td></tr>
+          <tr><td><b>Complejidad</b></td><td>Simples (≈ ≤7 elementos) · Complejos (cerebro, universidad)</td></tr>
+          <tr><td><b>Cambio en el tiempo</b></td><td>Dinámicos (universo, átomo) · Estáticos</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tip"><span class="ic">💡</span><span>Lo "cerrado" y lo "complejo" siempre son <b>relativos</b>: dependen de cuántos elementos y qué período se considere.</span></div>
+  </div>
+
+  <div class="grid cols-2" style="margin-top:16px">
+    <div class="card reveal">
+      <h3>Características de los sistemas</h3>
+      <ul>
+        <li><b>Objetivo</b> · finalidad que persigue</li>
+        <li><b>Finitud</b> · tiene límites de existencia</li>
+        <li><b>Jerarquía</b> · niveles sistema / subsistema</li>
+        <li><b>Globalismo</b> · un cambio en una parte afecta al todo</li>
+        <li><b>Límites</b> · frontera con el entorno</li>
+        <li><b>Entropía</b> · tendencia al <b>desorden / desgaste</b></li>
+        <li><b>Homeostasis</b> · búsqueda del <b>equilibrio</b></li>
+        <li><b>Sinergia</b> · el todo es <b>mayor</b> que la suma de partes</li>
+        <li><b>Autopoiesis</b> · capacidad de autoproducirse</li>
+        <li><b>Morfogénesis</b> · capacidad de cambiar su forma</li>
+      </ul>
+    </div>
+    <div class="card reveal">
+      <h3><span class="hk">SI</span>Sistema de Información</h3>
+      <div class="def">
+        <div class="dl">Definición</div>
+        <p>Funciones y operaciones que, a partir de <b>datos</b> de entrada y tras un <b>procesamiento</b>, producen <b>información</b> para la <b>toma de decisiones</b>.</p>
+      </div>
+      <p>Un SI <b>capta, clasifica, transmite, almacena, recupera, transforma y presenta</b> información.</p>
+      <div class="flow" style="margin-top:6px">
+        <div class="flow-node" style="padding:10px"><div class="fn-t" style="font-size:14px;margin:0">Dato</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node proc" style="padding:10px"><div class="fn-t" style="font-size:14px;margin:0;color:#fff">Proceso</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node" style="padding:10px"><div class="fn-t" style="font-size:14px;margin:0">Información</div></div>
+      </div>
+      <div class="tip"><span class="ic">🧠</span><span><b>Pensamiento sistémico (Senge):</b> ver <b>interrelaciones</b> en vez de cadenas lineales y <b>procesos de cambio</b> en vez de fotos fijas. Empieza por entender el <b>feedback</b>.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BLOQUE 2 ============ -->
+<section class="block" id="b2" style="--c:var(--b2)">
+  <div class="block-head">
+    <div class="block-num">02</div>
+    <div class="block-titles">
+      <div class="ph">Gestión</div>
+      <h2>Organizaciones y Administración</h2>
+    </div>
+  </div>
+  <div class="block-rule"></div>
+
+  <div class="grid cols-2">
+    <div class="card reveal">
+      <h3>¿Qué es una Organización?</h3>
+      <div class="def">
+        <div class="dl">Azuara, 2013</div>
+        <p>Un <b>acuerdo deliberado de personas</b> para llevar a cabo un <b>propósito específico</b>.</p>
+      </div>
+      <p>Conjunto de individuos con un <b>objetivo común</b> que coordinan actividades que <b>insumen recursos</b>, dentro de un contexto. Organizarse exige <b>dividir el trabajo</b>.</p>
+    </div>
+    <div class="card reveal">
+      <h3>La organización como sistema abierto</h3>
+      <ul>
+        <li>Busca <b>homeostasis</b> (equilibrio)</li>
+        <li>Tiene <b>límite</b> e <b>interdependencia</b> entre partes</li>
+        <li>Puede <b>modificarse</b> (morfogénesis)</li>
+        <li>Tiende a <b>desorganizarse</b> (entropía)</li>
+        <li>Comportamiento <b>probabilístico</b>, no determinístico</li>
+        <li>Es parte de una <b>sociedad mayor</b></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card flat reveal" style="margin-top:16px;border-left:4px solid var(--c)">
+    <h3>Proceso administrativo · es ITERATIVO, no lineal</h3>
+    <div class="cycle">
+      <div class="cyc-step"><div class="cs-n">01</div><div class="cs-t">Planificación</div><div class="cs-q">¿Qué hacer?</div></div>
+      <div class="cyc-arrow">→</div>
+      <div class="cyc-step"><div class="cs-n">02</div><div class="cs-t">Organización</div><div class="cs-q">¿Cómo hacer?</div></div>
+      <div class="cyc-arrow">→</div>
+      <div class="cyc-step"><div class="cs-n">03</div><div class="cs-t">Dirección</div><div class="cs-q">Hacer / motivar</div></div>
+      <div class="cyc-arrow">→</div>
+      <div class="cyc-step"><div class="cs-n">04</div><div class="cs-t">Control</div><div class="cs-q">Verificar</div></div>
+    </div>
+    <div class="tip"><span class="ic">🔑</span><span><b>Organizar = Dividir + Agrupar + Coordinar.</b> &nbsp;·&nbsp; <b>Control</b> = cotejar lo <b>REAL vs. lo PLANIFICADO</b> y corregir desvíos.</span></div>
+  </div>
+
+  <div class="grid cols-2" style="margin-top:16px">
+    <div class="card reveal">
+      <h3>Estrategia · 4 fases</h3>
+      <ul class="dash">
+        <li>Formular <b>objetivos</b> organizacionales</li>
+        <li><b>Analizar</b> fortalezas/limitaciones (interno) y oportunidades (externo)</li>
+        <li>Formular <b>alternativas</b> estratégicas</li>
+        <li><b>Implementar</b></li>
+      </ul>
+      <p style="margin-top:10px"><b>Competitividad:</b> productividad · innovación · calidad · logística.</p>
+    </div>
+    <div class="card reveal">
+      <h3>Contexto y cambio</h3>
+      <ul>
+        <li><b>Fuerzas exógenas</b> (externas): competencia, suba de precios</li>
+        <li><b>Fuerzas endógenas</b> (internas): cambio de estrategia, nueva maquinaria, rotación de personal, cambio tecnológico</li>
+      </ul>
+      <p style="margin-top:10px"><b>Macrosistema:</b> político-legal, económico, sociocultural, tecnológico, ambiental.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BLOQUE 3 ============ -->
+<section class="block" id="b3" style="--c:var(--b3)">
+  <div class="block-head">
+    <div class="block-num">03</div>
+    <div class="block-titles">
+      <div class="ph">Diseño</div>
+      <h2>Estructura Organizacional</h2>
+    </div>
+  </div>
+  <div class="block-rule"></div>
+
+  <div class="grid cols-2">
+    <div class="card reveal">
+      <h3>Formal vs. Informal</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Formal</th><th>Informal</th></tr></thead>
+          <tbody>
+            <tr><td>Oficial y reconocida</td><td>Relaciones interpersonales</td></tr>
+            <tr><td>Normas preestablecidas</td><td>Surge espontáneamente</td></tr>
+            <tr><td>Puestos, funciones</td><td>Vínculos extralaborales</td></tr>
+            <tr><td>Dinámica</td><td><b>Mayor dinamismo</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card reveal">
+      <h3>División del trabajo</h3>
+      <p>Separar una actividad compleja en componentes para que cada persona maneje un <b>conjunto limitado</b> de tareas.</p>
+      <ul class="dash">
+        <li><span class="yes">✔</span> Tareas simples, se aprenden rápido</li>
+        <li><span class="no">✘</span> <b>Aburrimiento</b> si es muy repetitivo</li>
+      </ul>
+      <div class="tip"><span class="ic">🪜</span><span><b>Diseño de estructura:</b> 1) definir objetivos → 2) establecer funciones → 3) departamentalizar → 4) asignar funciones.</span></div>
+    </div>
+  </div>
+
+  <div class="card flat reveal" style="margin-top:16px;border-left:4px solid var(--c)">
+    <h3>Departamentalización · ventajas y desventajas</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Tipo</th><th>✔ Ventaja</th><th>✘ Desventaja</th></tr></thead>
+        <tbody>
+          <tr><td><b>Funcional</b></td><td>Especialización; ideal si es estable</td><td>Poca flexibilidad</td></tr>
+          <tr><td><b>Por producto</b></td><td>Responsabilidad clara; innovación</td><td>Costo alto (duplica)</td></tr>
+          <tr><td><b>Geográfica</b></td><td>Se ajusta a lo local</td><td>Debilita coordinación</td></tr>
+          <tr><td><b>Por cliente</b></td><td>Satisface al cliente</td><td>Relega otras actividades</td></tr>
+          <tr><td><b>Por proceso</b></td><td>Aprovecha la tecnología</td><td>Rígida ante cambios</td></tr>
+          <tr><td><b>Matricial</b></td><td>Orientada a proyectos</td><td><b>Doble mando</b> → conflictos</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tip"><span class="ic">🔑</span><span><b>Matricial:</b> asigna especialistas de varios departamentos a <b>proyectos</b> con un gerente de proyecto → crea una <b>doble cadena de mando</b>.</span></div>
+  </div>
+
+  <div class="card reveal" style="margin-top:16px">
+    <h3>Principios de la estructura orgánica</h3>
+    <div class="grid cols-2" style="gap:10px">
+      <ul class="dash"><li><b>Unidad de mando</b> · un solo jefe. Violarlo = dualidad de mando</li><li><b>Alcance del control</b> · no más subordinados de los manejables</li></ul>
+      <ul class="dash"><li><b>Homogeneidad operativa</b> · no asignar tareas ajenas al cargo</li><li><b>Delegación efectiva</b> · autoridad acorde a la responsabilidad</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BLOQUE 4 ============ -->
+<section class="block" id="b4" style="--c:var(--b4)">
+  <div class="block-head">
+    <div class="block-num">04</div>
+    <div class="block-titles">
+      <div class="ph">Representación</div>
+      <h2>Organigramas y Cursogramas</h2>
+    </div>
+  </div>
+  <div class="block-rule"></div>
+
+  <div class="grid cols-2">
+    <div class="card reveal">
+      <h3>Organigrama</h3>
+      <div class="def">
+        <div class="dl">Definición</div>
+        <p>Representación <b>parcial</b>, en diagrama, de la <b>estructura formal</b>: muestra funciones, sectores, jerarquías y dependencias.</p>
+      </div>
+      <p><b>¿Por qué parcial?</b> No entra todo en un dibujo y es un modelo con racionalidad limitada.</p>
+      <p style="margin-top:8px;font-weight:600;color:var(--ink)">Legenda de líneas:</p>
+      <div class="legend">
+        <div class="leg-row"><div class="leg-vis"><div class="ln-solid-v"></div></div><div class="leg-txt"><b>Llena vertical</b> → autoridad jerárquica + responsabilidad</div></div>
+        <div class="leg-row"><div class="leg-vis"><div class="ln-solid-h"></div></div><div class="leg-txt"><b>Llena horizontal</b> → dependencia funcional</div></div>
+        <div class="leg-row"><div class="leg-vis"><div class="ln-dot"></div></div><div class="leg-txt"><b>Punteada</b> → staff / asesoría / auditoría</div></div>
+      </div>
+    </div>
+    <div class="card reveal">
+      <h3>Tipos, formas y fallas</h3>
+      <p><b>Disposición:</b> piramidal vertical · piramidal horizontal · circular (mayor rango al centro) · semicircular.</p>
+      <p style="margin-top:8px"><b>Estructura vertical</b> = mando angosto + muchos niveles → <b>burocracia</b>. &nbsp;<b>Horizontal</b> = mando amplio + pocos niveles → estructura plana.</p>
+      <div class="tip"><span class="ic">⚠️</span><span><b>Fallas típicas:</b> dualidad de mando (dos líneas entrantes), dependencia confusa, estructura desequilibrada. <b>Desventaja:</b> omite la informal y es estático.</span></div>
+    </div>
+  </div>
+
+  <div class="card flat reveal" style="margin-top:16px;border-left:4px solid var(--c)">
+    <h3>Cursograma (flujograma) · Norma IRAM 34.501</h3>
+    <p>Grafica el <b>recorrido</b> de la información o de un proceso administrativo. Mintzberg: <b>formalización de la corriente de trabajo</b>.</p>
+    <div class="symbols">
+      <div class="sym"><div class="shp"><div class="s-circle"></div></div><div class="nm">Operación</div><div class="ds">Elaborar / modificar info</div></div>
+      <div class="sym"><div class="shp"><div class="s-square"></div></div><div class="nm">Control</div><div class="ds">Verificar / cotejar</div></div>
+      <div class="sym"><div class="shp"><div class="s-demora"></div></div><div class="nm">Demora</div><div class="ds">Detención transitoria</div></div>
+      <div class="sym"><div class="shp"><div class="s-tri-o"></div></div><div class="nm">Arch. transitorio</div><div class="ds">Almacenaje temporal</div></div>
+      <div class="sym"><div class="shp"><div class="s-tri"></div></div><div class="nm">Arch. definitivo</div><div class="ds">Almacenaje permanente</div></div>
+      <div class="sym"><div class="shp" style="font-size:24px;color:var(--c);font-weight:700">✕</div><div class="nm">Destrucción</div><div class="ds">Elimina la info</div></div>
+    </div>
+    <div class="tip"><span class="ic">📒</span><span><b>Manual de procedimientos:</b> expresión <b>analítica</b> de las rutinas administrativas (la otra cara de la formalización del trabajo).</span></div>
+  </div>
+</section>
+
+<!-- ============ BLOQUE 5 ============ -->
+<section class="block" id="b5" style="--c:var(--b5)">
+  <div class="block-head">
+    <div class="block-num">05</div>
+    <div class="block-titles">
+      <div class="ph">Herramientas</div>
+      <h2>FODA · Objetivos · Indicadores</h2>
+    </div>
+  </div>
+  <div class="block-rule"></div>
+
+  <div class="card flat reveal" style="border-left:4px solid var(--c)">
+    <h3>Análisis FODA · matriz de estrategias</h3>
+    <p>Arma un <b>diagnóstico</b> de la situación actual para decidir según objetivos y políticas.</p>
+    <div class="foda">
+      <div class="corner">interno ↓<br>externo →</div>
+      <div class="colh f">Fortalezas</div>
+      <div class="colh d">Debilidades</div>
+
+      <div class="rowh o">Oportunidades</div>
+      <div class="cell fo"><span class="qk">FO</span><div class="qt"><b>maxi-maxi.</b> Usar fortalezas para aprovechar oportunidades <i>(la más exitosa)</i></div></div>
+      <div class="cell do"><span class="qk">DO</span><div class="qt"><b>mini-maxi.</b> Superar debilidades aprovechando oportunidades</div></div>
+
+      <div class="rowh a">Amenazas</div>
+      <div class="cell fa"><span class="qk">FA</span><div class="qt"><b>maxi-mini.</b> Usar fortalezas para evitar amenazas</div></div>
+      <div class="cell da"><span class="qk">DA</span><div class="qt"><b>mini-mini.</b> Minimizar debilidades y evitar amenazas <i>(atrincheramiento)</i></div></div>
+    </div>
+    <div class="axis-note">
+      <span><b style="color:#047857">F</b> y <b style="color:#B91C1C">D</b> = <b>internas</b> (controlables)</span>
+      <span><b style="color:#0E7490">O</b> y <b style="color:#B45309">A</b> = <b>externas</b> (del entorno)</span>
+      <span>Niveles: <b>portafolio</b> + <b>competitiva</b></span>
+    </div>
+  </div>
+
+  <div class="grid cols-2" style="margin-top:16px">
+    <div class="card reveal">
+      <h3><span class="hk">SMART</span>Objetivos</h3>
+      <ul class="dash">
+        <li><b>S</b> · Específico</li>
+        <li><b>M</b> · Medible</li>
+        <li><b>A</b> · Alcanzable / Ambicioso</li>
+        <li><b>R</b> · Relevante</li>
+        <li><b>T</b> · Tiempo definido</li>
+      </ul>
+      <div class="tip"><span class="ic">✍️</span><span><b>Sintaxis:</b> Qué + Cuánto + Cuándo + indicador + ponderación (%). Usar <b>&lt; 30 palabras</b>.</span></div>
+    </div>
+    <div class="card reveal">
+      <h3>Indicadores</h3>
+      <div class="def">
+        <div class="dl">Clave</div>
+        <p>Un indicador es una <b>relación de variables</b> que detecta desvíos entre lo obtenido y lo esperado.</p>
+      </div>
+      <ul class="dash">
+        <li><span class="no">✘</span> "Cantidad de proyectos" → no es indicador</li>
+        <li><span class="yes">✔</span> "Ejecutados / planificados" → sí lo es</li>
+        <li>Misma base de cálculo · metas justificadas</li>
+      </ul>
+      <div class="tip"><span class="ic">📊</span><span><b>Tablero de control</b> (semáforo): Meta · Precaución · Peligro · Dato real. Mide <b>eficacia</b> (lograr) y <b>eficiencia</b> (con menos recursos).</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BLOQUE 6 ============ -->
+<section class="block" id="b6" style="--c:var(--b6)">
+  <div class="block-head">
+    <div class="block-num">06</div>
+    <div class="block-titles">
+      <div class="ph">Paradigma</div>
+      <h2>Metodologías Ágiles</h2>
+    </div>
+  </div>
+  <div class="block-rule"></div>
+
+  <div class="grid cols-2">
+    <div class="card reveal">
+      <h3>La pirámide ágil</h3>
+      <div class="pyramid">
+        <div class="pyr-band pyr-1">Prácticas <small>Scrum · Kanban · Lean · XP · DevOps · TDD</small></div>
+        <div class="pyr-band pyr-2">Principios <small>foco en el cliente · iterativo · mejora continua</small></div>
+        <div class="pyr-band pyr-3">Valores <small>lo que creemos correcto</small></div>
+        <div class="pyr-side"><span>↑ Hacer ágil</span><span>Ser ágil ↓</span></div>
+      </div>
+      <div class="tip"><span class="ic">🎯</span><span>Ser ágil = <b>reemplazar lo supuesto por lo validado y comprobado</b>.</span></div>
+    </div>
+    <div class="card reveal">
+      <h3>Tradicional vs. Ágil</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Tradicional</th><th>Ágil</th></tr></thead>
+          <tbody>
+            <tr><td>Predecible, rígido</td><td>Adaptativo, flexible</td></tr>
+            <tr><td>Entrega al final</td><td>Entregas iterativas</td></tr>
+            <tr><td>Cambio = problema</td><td>Cambio = oportunidad</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-top:10px"><b>Manifiesto:</b> satisfacer al cliente con entrega temprana y continua · aceptar cambios · entregar software funcional cada 2 sem–2 meses · negocio y devs trabajan juntos a diario.</p>
+    </div>
+  </div>
+
+  <div class="card flat reveal" style="margin-top:16px;border-left:4px solid var(--c)">
+    <h3>Técnicas y artefactos</h3>
+    <div class="grid cols-2" style="gap:10px">
+      <ul class="dash">
+        <li><b>Impact Mapping</b> (Gojko Adzic) · planifica enfocándose en lo crucial → genera el <b>Product Backlog</b> inicial. <i>Why?</i> objetivos · <i>What?</i> entregables</li>
+        <li><b>Product Vision Board</b> · define la visión del producto</li>
+      </ul>
+      <ul class="dash">
+        <li><b>Product Roadmap</b> · por versión: fecha, nombre, objetivos, features y métricas</li>
+        <li><b>Templates:</b> "Persona", "Comunidad", "Lo que es / no es", Elevator Pitch</li>
+      </ul>
+    </div>
+    <div class="tip"><span class="ic">🚀</span><span><b>Objetivos del agilismo</b> — externos: responder a STK, validar producto, captar clientes. Internos: comprometerse y contentar a tu gente.</span></div>
+  </div>
+</section>
+
+<!-- ============ MACHETE ============ -->
+<section class="machete" id="machete">
+  <div class="mh">
+    <div class="spark">⚡</div>
+    <div>
+      <div class="ms">Último repaso</div>
+      <h2>Machete express</h2>
+    </div>
+  </div>
+  <div class="mlist">
+    <div class="mrow"><span class="mk">TGS</span><span class="mt"><b>Bertalanffy:</b> sistemas dentro de sistemas, abiertos, función según estructura.</span></div>
+    <div class="mrow"><span class="mk">SIST</span><span class="mt">Elementos interrelacionados con un objetivo → <b>E – Proceso – S + Retroalimentación</b>.</span></div>
+    <div class="mrow"><span class="mk">CARAC</span><span class="mt"><b>Entropía</b>=desorden · <b>Homeostasis</b>=equilibrio · <b>Sinergia</b>=el todo &gt; las partes.</span></div>
+    <div class="mrow"><span class="mk">ADMIN</span><span class="mt">Planear–Organizar–Dirigir–Controlar (iterativo). Control = real vs. planificado.</span></div>
+    <div class="mrow"><span class="mk">ORG</span><span class="mt">Organizar = <b>Dividir + Agrupar + Coordinar</b>.</span></div>
+    <div class="mrow"><span class="mk">DEPTO</span><span class="mt">Funcional · producto · geográfica · cliente · proceso · <b>matricial (doble mando)</b>.</span></div>
+    <div class="mrow"><span class="mk">ORGRM</span><span class="mt">Representación parcial de la <b>estructura formal</b>. Llena=jerárquica · punteada=staff. Falla=<b>dualidad de mando</b>.</span></div>
+    <div class="mrow"><span class="mk">CURSO</span><span class="mt">Norma <b>IRAM 34.501</b>: ○ Operación · □ Control · D Demora · ▽▼ Archivo · ✕ Destrucción.</span></div>
+    <div class="mrow"><span class="mk">PRINC</span><span class="mt">Unidad de mando · Alcance del control · Homogeneidad operativa · Delegación efectiva.</span></div>
+    <div class="mrow"><span class="mk">FODA</span><span class="mt">F y D <b>internas</b> · O y A <b>externas</b>. Estrategias <b>FO · DO · FA · DA</b>.</span></div>
+    <div class="mrow"><span class="mk">SMART</span><span class="mt">Específico · Medible · Alcanzable · Relevante · Tiempo. Indicador = <b>relación de variables</b>.</span></div>
+    <div class="mrow"><span class="mk">EF</span><span class="mt"><b>Eficacia</b>=lograr el objetivo · <b>Eficiencia</b>=con menos recursos.</span></div>
+    <div class="mrow"><span class="mk">ÁGIL</span><span class="mt">Valores → Principios → Prácticas (Scrum/Kanban/Lean/XP). Validar &gt; suponer.</span></div>
+    <div class="mrow"><span class="mk">IMPACT</span><span class="mt"><b>Impact Mapping</b> → genera el Product Backlog inicial.</span></div>
+  </div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section class="quiz" id="quiz">
+  <div class="quiz-head">
+    <div class="qn">❓</div>
+    <div>
+      <h2>Autoevaluación</h2>
+      <p>Respondé en voz alta antes de mirar los bloques</p>
+    </div>
+  </div>
+  <div class="qgrid">
+    <div class="q"><span class="qnum">01</span><span class="qtxt">¿Quién creó la TGS y cuáles son sus 3 principios?</span></div>
+    <div class="q"><span class="qnum">02</span><span class="qtxt">Definí "sistema" y nombrá sus elementos.</span></div>
+    <div class="q"><span class="qnum">03</span><span class="qtxt">Diferencia entre sistema determinístico y probabilístico (con ejemplo).</span></div>
+    <div class="q"><span class="qnum">04</span><span class="qtxt">¿Qué es la entropía, la homeostasis y la sinergia?</span></div>
+    <div class="q"><span class="qnum">05</span><span class="qtxt">Nombrá las 4 funciones del proceso administrativo y su pregunta.</span></div>
+    <div class="q"><span class="qnum">06</span><span class="qtxt">¿Por qué "organizar = dividir + agrupar + coordinar"?</span></div>
+    <div class="q"><span class="qnum">07</span><span class="qtxt">Diferencia entre estructura formal e informal.</span></div>
+    <div class="q"><span class="qnum">08</span><span class="qtxt">¿Qué es la departamentalización matricial y su desventaja?</span></div>
+    <div class="q"><span class="qnum">09</span><span class="qtxt">En un organigrama, ¿línea llena vs. punteada?</span></div>
+    <div class="q"><span class="qnum">10</span><span class="qtxt">¿Qué es la dualidad de mando y por qué es un error?</span></div>
+    <div class="q"><span class="qnum">11</span><span class="qtxt">¿Qué norma rige los cursogramas? ¿Qué es ○, □ y D?</span></div>
+    <div class="q"><span class="qnum">12</span><span class="qtxt">Ubicá F, O, D, A en la matriz (interno/externo).</span></div>
+    <div class="q"><span class="qnum">13</span><span class="qtxt">Explicá las estrategias FO, DO, FA, DA.</span></div>
+    <div class="q"><span class="qnum">14</span><span class="qtxt">¿Qué significa cada letra de SMART?</span></div>
+    <div class="q"><span class="qnum">15</span><span class="qtxt">¿Por qué "cantidad de proyectos" no es un indicador?</span></div>
+    <div class="q"><span class="qnum">16</span><span class="qtxt">Diferencia entre eficacia y eficiencia.</span></div>
+    <div class="q"><span class="qnum">17</span><span class="qtxt">¿Qué va en la cima y en la base de la pirámide ágil?</span></div>
+    <div class="q"><span class="qnum">18</span><span class="qtxt">¿Qué es Impact Mapping y qué permite generar?</span></div>
+  </div>
+</section>
+
+<footer>
+  <div class="luck">¡Éxitos en el examen! 🍀</div>
+  Repasá primero el machete, después reforzá los bloques donde te sientas más flojo/a.
+</footer>
+
+</main>
+
+<script>
+  // scroll-spy: highlight active chip
+  const sections = [...document.querySelectorAll('.block, .machete')];
+  const chips = [...document.querySelectorAll('#chipnav .chip')];
+  const map = {};
+  chips.forEach(c=>{const id=c.getAttribute('href').slice(1); map[id]=c;});
+  const spy = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        chips.forEach(c=>c.classList.remove('active'));
+        const c = map[e.target.id];
+        if(c){c.classList.add('active'); c.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});}
+      }
+    });
+  },{rootMargin:'-45% 0px -50% 0px'});
+  sections.forEach(s=>spy.observe(s));
+
+  // reveal on scroll — opt-in, with a safety net so text is never left hidden
+  (function(){
+    var reveals = document.querySelectorAll('.reveal');
+    if(!('IntersectionObserver' in window) || !matchMedia('(prefers-reduced-motion: no-preference)').matches){
+      return; // leave everything fully visible
+    }
+    document.body.classList.add('anim-ready');
+    var rev = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); rev.unobserve(e.target); } });
+    },{rootMargin:'0px 0px -5% 0px'});
+    reveals.forEach(function(el){ rev.observe(el); });
+    // safety net: reveal anything still hidden shortly after load
+    setTimeout(function(){ reveals.forEach(function(el){ el.classList.add('in'); }); }, 1200);
+  })();
+</script>
+</body>
+</html>

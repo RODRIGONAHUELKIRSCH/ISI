@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python: Introducción y Tipos de Datos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f8fb;
+    --slide-bg: #ffffff;
+    --text: #1a1f2e;
+    --text-soft: #55607a;
+    --accent: #3776ab;
+    --accent-2: #ffd43b;
+    --border: #e4e8f2;
+    --code-bg: #1e2233;
+    --code-text: #e6e9f0;
+    --chip-bg: #eef3fa;
+    --shadow: 0 20px 60px rgba(20,30,60,0.12);
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+    --sans: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0e1220;
+      --slide-bg: #171c2e;
+      --text: #eef1f8;
+      --text-soft: #9aa4c0;
+      --accent: #6ba4e0;
+      --accent-2: #ffd43b;
+      --border: #2a3350;
+      --code-bg: #0b0e1a;
+      --code-text: #e6e9f0;
+      --chip-bg: #212a45;
+      --shadow: 0 20px 60px rgba(0,0,0,0.45);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0e1220;
+    --slide-bg: #171c2e;
+    --text: #eef1f8;
+    --text-soft: #9aa4c0;
+    --accent: #6ba4e0;
+    --accent-2: #ffd43b;
+    --border: #2a3350;
+    --code-bg: #0b0e1a;
+    --code-text: #e6e9f0;
+    --chip-bg: #212a45;
+    --shadow: 0 20px 60px rgba(0,0,0,0.45);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 20px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .deck {
+    width: 100%;
+    max-width: 900px;
+  }
+
+  .stage {
+    position: relative;
+    background: var(--slide-bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+  }
+  @media (max-width: 640px) {
+    .stage { aspect-ratio: auto; min-height: 78vh; }
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    padding: clamp(28px, 5vw, 56px);
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    overflow-y: auto;
+  }
+  .slide.active { display: flex; animation: fade .35s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px);} to {opacity:1; transform:none;} }
+
+  .kicker {
+    font-size: clamp(.7rem, 1.4vw, .82rem);
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 14px;
+  }
+  h1 {
+    font-size: clamp(2rem, 6vw, 3.4rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -.02em;
+  }
+  h2 {
+    font-size: clamp(1.5rem, 4vw, 2.3rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -.01em;
+    margin-bottom: 22px;
+  }
+  p { font-size: clamp(1rem, 2.1vw, 1.2rem); color: var(--text-soft); line-height: 1.6; }
+  .lead { font-size: clamp(1.05rem, 2.4vw, 1.35rem); color: var(--text-soft); margin-top: 18px; max-width: 40ch; }
+
+  ul { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+  li {
+    font-size: clamp(1rem, 2.1vw, 1.2rem);
+    line-height: 1.45;
+    padding-left: 30px;
+    position: relative;
+    color: var(--text);
+  }
+  li::before {
+    content: "";
+    position: absolute;
+    left: 0; top: .55em;
+    width: 12px; height: 12px;
+    border-radius: 3px;
+    background: var(--accent-2);
+    transform: rotate(45deg);
+  }
+  li b { color: var(--accent); font-weight: 700; }
+  li span { color: var(--text-soft); }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--chip-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+  }
+  .card .name { font-family: var(--mono); font-weight: 600; color: var(--accent); font-size: 1rem; }
+  .card .desc { font-size: .92rem; color: var(--text-soft); margin-top: 4px; line-height: 1.4; }
+  .card .eg { font-family: var(--mono); font-size: .82rem; color: var(--text); margin-top: 6px; opacity: .85; }
+
+  pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    border-radius: 14px;
+    padding: 22px 24px;
+    font-family: var(--mono);
+    font-size: clamp(.82rem, 1.8vw, 1rem);
+    line-height: 1.7;
+    overflow-x: auto;
+    margin-top: 8px;
+  }
+  .tk { color: #ff79c6; }   /* keyword */
+  .ts { color: #ffd43b; }   /* string */
+  .tn { color: #8be9fd; }   /* number */
+  .tc { color: #6b7394; }   /* comment */
+  .tf { color: #50fa7b; }   /* function */
+
+  .title-slide { align-items: flex-start; }
+  .logo-py {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--chip-bg); border: 1px solid var(--border);
+    padding: 8px 16px; border-radius: 999px; margin-bottom: 26px;
+    font-weight: 600; font-size: .95rem;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+  .dot.y { background: var(--accent-2); }
+
+  /* controls */
+  .bar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 18px; padding: 0 6px;
+  }
+  .nav { display: flex; gap: 8px; }
+  button {
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: .9rem;
+    border: 1px solid var(--border);
+    background: var(--slide-bg);
+    color: var(--text);
+    padding: 10px 18px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: transform .12s, background .12s, opacity .12s;
+  }
+  button:hover { transform: translateY(-1px); background: var(--chip-bg); }
+  button:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+  .counter { font-variant-numeric: tabular-nums; color: var(--text-soft); font-size: .9rem; font-weight: 600; }
+
+  .progress {
+    position: absolute; left: 0; bottom: 0; height: 4px;
+    background: var(--accent); transition: width .35s ease;
+    border-bottom-left-radius: 20px;
+  }
+  .hint { text-align: center; color: var(--text-soft); font-size: .78rem; margin-top: 10px; opacity: .7; }
+</style>
+</head>
+<body>
+<div class="deck">
+  <div class="stage" id="stage">
+
+    <!-- 1 -->
+    <section class="slide active title-slide">
+      <div class="logo-py"><span class="dot"></span><span class="dot y"></span> Python</div>
+      <div class="kicker">Introducción para principiantes</div>
+      <h1>Python y sus<br>tipos de datos</h1>
+      <p class="lead">Qué es Python, por qué se usa tanto, y cómo representa la información con distintos tipos de datos.</p>
+    </section>
+
+    <!-- 2 -->
+    <section class="slide">
+      <div class="kicker">Concepto</div>
+      <h2>¿Qué es Python?</h2>
+      <p style="max-width:52ch;margin-bottom:18px;">Un lenguaje de programación <b style="color:var(--accent)">de alto nivel, interpretado y de propósito general</b>, creado por Guido van Rossum y lanzado en 1991.</p>
+      <ul>
+        <li>Se ejecuta línea por línea, sin necesidad de compilar</li>
+        <li>Sintaxis clara y cercana al inglés: fácil de leer y escribir</li>
+        <li>Sirve para web, datos, IA, automatización, scripting y más</li>
+      </ul>
+    </section>
+
+    <!-- 3 -->
+    <section class="slide">
+      <div class="kicker">Por qué se usa</div>
+      <h2>Características principales</h2>
+      <ul>
+        <li><b>Legible</b> <span>— usa indentación en lugar de llaves</span></li>
+        <li><b>Tipado dinámico</b> <span>— no hace falta declarar el tipo de cada variable</span></li>
+        <li><b>Multiplataforma</b> <span>— corre en Windows, Linux y macOS</span></li>
+        <li><b>Gran ecosistema</b> <span>— miles de librerías (pandas, Django, NumPy…)</span></li>
+        <li><b>Comunidad enorme</b> <span>— documentación y soporte abundantes</span></li>
+      </ul>
+    </section>
+
+    <!-- 4 -->
+    <section class="slide">
+      <div class="kicker">La idea clave</div>
+      <h2>¿Qué son los tipos de datos?</h2>
+      <p style="max-width:54ch;margin-bottom:18px;">Definen <b style="color:var(--accent)">qué clase de valor</b> guarda una variable y <b style="color:var(--accent)">qué operaciones</b> se pueden hacer con él.</p>
+      <ul>
+        <li>Un número se suma; un texto se concatena. El tipo decide qué es válido.</li>
+        <li>En Python el tipo se asigna <b>automáticamente</b> según el valor.</li>
+      </ul>
+      <pre><span class="tk">edad</span> = <span class="tn">25</span>          <span class="tc"># int</span>
+<span class="tk">nombre</span> = <span class="ts">"Joaquín"</span>   <span class="tc"># str</span>
+<span class="tk">activo</span> = <span class="tk">True</span>      <span class="tc"># bool</span></pre>
+    </section>
+
+    <!-- 5: dinámico vs estático -->
+    <section class="slide">
+      <div class="kicker">Cómo se asignan los tipos</div>
+      <h2>Tipado dinámico vs. estático</h2>
+      <div class="grid">
+        <div class="card">
+          <div class="name" style="color:var(--accent-2)">Estático</div>
+          <div class="desc">El tipo se <b style="color:var(--text)">declara</b> y se fija antes de ejecutar. Se revisa al compilar. Ej: C, Java, C#.</div>
+          <div class="eg" style="margin-top:10px;line-height:1.7;">int x = 5;<br>x = "hola"; <span style="color:#ff6b7d;">// ❌ error</span></div>
+        </div>
+        <div class="card">
+          <div class="name">Dinámico</div>
+          <div class="desc">El tipo se determina <b style="color:var(--text)">en tiempo de ejecución</b>, según el valor. No se declara. Ej: Python, JavaScript.</div>
+          <div class="eg" style="margin-top:10px;line-height:1.7;">x = 5<br>x = "hola" <span style="color:#50fa7b;"># ✔ válido</span></div>
+        </div>
+      </div>
+      <p style="margin-top:18px;max-width:56ch;"><b style="color:var(--accent)">Python es de tipado dinámico y fuerte:</b> la variable puede cambiar de tipo, pero no mezcla tipos incompatibles sin conversión explícita (ej: <span style="font-family:var(--mono);">"3" + 2</span> da error).</p>
+    </section>
+
+    <!-- 6 -->
+    <section class="slide">
+      <div class="kicker">Tipos básicos · 1</div>
+      <h2>Números</h2>
+      <div class="grid">
+        <div class="card">
+          <div class="name">int</div>
+          <div class="desc">Números enteros, sin decimales.</div>
+          <div class="eg">x = 42 &nbsp; y = -7</div>
+        </div>
+        <div class="card">
+          <div class="name">float</div>
+          <div class="desc">Números con punto decimal.</div>
+          <div class="eg">pi = 3.14 &nbsp; t = -0.5</div>
+        </div>
+        <div class="card">
+          <div class="name">complex</div>
+          <div class="desc">Números complejos (parte real + imaginaria).</div>
+          <div class="eg">z = 2 + 3j</div>
+        </div>
+        <div class="card">
+          <div class="name">bool</div>
+          <div class="desc">Verdadero o falso (es un subtipo de int).</div>
+          <div class="eg">ok = True &nbsp; no = False</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="slide">
+      <div class="kicker">Tipos básicos · 2</div>
+      <h2>Texto: <span style="font-family:var(--mono);color:var(--accent)">str</span></h2>
+      <p style="max-width:52ch;margin-bottom:14px;">Cadenas de caracteres, entre comillas simples o dobles. Son <b style="color:var(--accent)">inmutables</b>.</p>
+      <pre><span class="tk">saludo</span> = <span class="ts">"Hola, mundo"</span>
+<span class="tk">len</span>(saludo)          <span class="tc"># 11</span>
+saludo.<span class="tf">upper</span>()       <span class="tc"># "HOLA, MUNDO"</span>
+saludo + <span class="ts">" 🐍"</span>       <span class="tc"># concatenar</span></pre>
+    </section>
+
+    <!-- 7 -->
+    <section class="slide">
+      <div class="kicker">Tipos básicos · 3</div>
+      <h2>Colecciones</h2>
+      <div class="grid">
+        <div class="card">
+          <div class="name">list</div>
+          <div class="desc">Ordenada y modificable.</div>
+          <div class="eg">[1, 2, 3]</div>
+        </div>
+        <div class="card">
+          <div class="name">tuple</div>
+          <div class="desc">Ordenada e inmutable.</div>
+          <div class="eg">(1, 2, 3)</div>
+        </div>
+        <div class="card">
+          <div class="name">dict</div>
+          <div class="desc">Pares clave–valor.</div>
+          <div class="eg">{"edad": 25}</div>
+        </div>
+        <div class="card">
+          <div class="name">set</div>
+          <div class="desc">Elementos únicos, sin orden.</div>
+          <div class="eg">{1, 2, 3}</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="slide">
+      <div class="kicker">En la práctica</div>
+      <h2>Conocer el tipo con <span style="font-family:var(--mono);color:var(--accent)">type()</span></h2>
+      <pre><span class="tf">type</span>(<span class="tn">42</span>)           <span class="tc"># &lt;class 'int'&gt;</span>
+<span class="tf">type</span>(<span class="tn">3.14</span>)         <span class="tc"># &lt;class 'float'&gt;</span>
+<span class="tf">type</span>(<span class="ts">"hola"</span>)       <span class="tc"># &lt;class 'str'&gt;</span>
+<span class="tf">type</span>([<span class="tn">1</span>, <span class="tn">2</span>, <span class="tn">3</span>])    <span class="tc"># &lt;class 'list'&gt;</span>
+<span class="tf">type</span>({<span class="ts">"a"</span>: <span class="tn">1</span>})    <span class="tc"># &lt;class 'dict'&gt;</span></pre>
+      <p style="margin-top:14px;">También podés convertir entre tipos: <span style="font-family:var(--mono);color:var(--accent)">int("5")</span>, <span style="font-family:var(--mono);color:var(--accent)">str(10)</span>, <span style="font-family:var(--mono);color:var(--accent)">float("2.5")</span>.</p>
+    </section>
+
+    <!-- 9 -->
+    <section class="slide">
+      <div class="kicker">Repaso</div>
+      <h2>En resumen</h2>
+      <ul>
+        <li><b>Python</b> <span>— lenguaje simple, versátil y muy popular</span></li>
+        <li><b>Tipo de dato</b> <span>— define qué es un valor y qué se puede hacer con él</span></li>
+        <li><b>Números</b> <span>— int, float, complex, bool</span></li>
+        <li><b>Texto</b> <span>— str</span></li>
+        <li><b>Colecciones</b> <span>— list, tuple, dict, set</span></li>
+      </ul>
+      <p style="margin-top:20px;font-weight:600;color:var(--text);">El tipo lo asigna Python solo. Con <span style="font-family:var(--mono);color:var(--accent)">type()</span> siempre podés verificarlo.</p>
+    </section>
+
+  </div>
+
+  <div class="bar">
+    <div class="counter"><span id="cur">1</span> / <span id="tot">9</span></div>
+    <div class="nav">
+      <button id="prev">← Anterior</button>
+      <button id="next">Siguiente →</button>
+    </div>
+  </div>
+  <div class="hint">Usá las flechas ← → del teclado para navegar</div>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const stage = document.getElementById('stage');
+  const prev = document.getElementById('prev');
+  const next = document.getElementById('next');
+  const cur = document.getElementById('cur');
+  const tot = document.getElementById('tot');
+  let i = 0;
+  tot.textContent = slides.length;
+
+  const bar = document.createElement('div');
+  bar.className = 'progress';
+  stage.appendChild(bar);
+
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    cur.textContent = i + 1;
+    prev.disabled = i === 0;
+    next.disabled = i === slides.length - 1;
+    bar.style.width = ((i + 1) / slides.length * 100) + '%';
+  }
+  prev.onclick = () => show(i - 1);
+  next.onclick = () => show(i + 1);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); show(i + 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); show(i - 1); }
+  });
+  show(0);
+</script>
+</body>
+</html>
